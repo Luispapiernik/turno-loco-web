@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1F8A8A">
+  <meta name="description" content="A busy Bogotá market. One very full tray. Step into Yuli’s shift in Turno Loco.">
+  <title>Turno Loco · Plaza La Esperanza</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="welcome/icon-32.38c0b6905b818a95.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="welcome/icon-16.eb51dd0144b2e8b6.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="welcome/icon-180.906eea81b86fb761.png">
+  <link rel="preload" as="image" href="welcome/market.jpg">
+  <link rel="stylesheet" href="welcome/welcome.b017579196c90953.css">
+  <script id="game-manifest" type="application/json">{"sha256": "bb341c26bdeb35b0d23619301a77f90a05f3b449a4084956961c3b5f6909406a", "parts": [{"path": "game-bb341c26bdeb35b0-000.bin", "size": 67108864, "sha256": "9ebad3ed3865db1660037b05566aed49190ad34c637e187563953e6dd7091764"}, {"path": "game-bb341c26bdeb35b0-001.bin", "size": 8894130, "sha256": "80f8da063506737d2fb131f976bf414b3a2ae46b4ef64d5bb971cfa5dff989f6"}], "unpacked_bytes": 232274729}</script>
+  <script>
+    config = {
+      xtermjs: "1", _sdl2: "canvas", user_canvas: 0, user_canvas_managed: 0,
+      gui_divider: 1, ume_block: 1, can_close: 0, archive: "app", gui_debug: 0,
+      cdn: "https://pygame-web.github.io/cdn/0.9.3/", autorun: 0, PYBUILD: "3.14",
+      fb_ar: 1280 / 720, fb_width: "1280", fb_height: "720"
+    };
+  </script>
+  <script src="welcome/audio.a8f68315422999e2.js" defer></script>
+  <script src="welcome/welcome.10333e4db44680b9.js" defer></script>
+  <script src="https://pygame-web.github.io/cdn/0.9.3/pythons.js" type="module" id="site"
+    data-python="python3.14" data-LINES="42" data-COLUMNS="132" data-os="vtx,snd,gui" async defer>#<!--
+"""Embedded in the browser page by the build scripts; executed by Pygbag's Python runtime."""
+
+import asyncio
+import platform
+import tarfile
+import time
+from pathlib import Path
+
+
+async def custom_site():
+    import embed
+
+    boot = platform.window.turnoBoot
+    try:
+        boot.mountArchive()
+        while not boot.archiveMounted:
+            if boot.error:
+                return
+            await asyncio.sleep(0.05)
+
+        appdir = Path("/data/data/app")
+        appdir.mkdir(parents=True, exist_ok=True)
+        boot.phase("unpack")
+        await asyncio.sleep(0)
+        unpacked = 0
+        next_paint = time.perf_counter() + 0.03
+        with tarfile.open("/tmp/turno-game.tar.gz", "r:gz") as archive:
+            for member in archive:
+                archive.extract(member, path=appdir.as_posix(), filter="data")
+                unpacked += member.size
+                if time.perf_counter() >= next_paint:
+                    boot.loading("unpack", unpacked / boot.unpackedBytes)
+                    await asyncio.sleep(0)
+                    next_paint = time.perf_counter() + 0.03
+        boot.loading("unpack", 1)
+        Path("/tmp/turno-game.tar.gz").unlink()
+
+        boot.phase("prepare")
+        platform.run_main(PyConfig, loaderhome=appdir / "assets", loadermain=None)
+        most_pending = 1
+        while embed.counter() < 0:
+            pending = -embed.counter()
+            most_pending = max(most_pending, pending)
+            boot.loading("prepare", 1 - pending / most_pending)
+            await asyncio.sleep(0.1)
+
+        boot.prepareAudio()
+        while not boot.audioPrepared:
+            if boot.error:
+                return
+            await asyncio.sleep(0.03)
+
+        boot.readyToStart()
+        while not boot.entered or not platform.window.MM.UME:
+            await asyncio.sleep(0.1)
+
+        boot.phase("opening")
+        await TopLevel_async_handler.start_toplevel(platform.shell, console=False)
+        main = appdir / "assets" / "main.py"
+        __import__(__name__).__file__ = main
+        await shell.source(main)
+    except Exception as error:
+        boot.fail(str(error))
+        raise
+
+
+asyncio.run(custom_site())
+
+# --></script>
+</head>
+<body>
+  <main id="welcome" class="welcome" aria-labelledby="game-title">
+    <img class="market" src="welcome/market.jpg" alt="" fetchpriority="high" width="1280" height="720">
+    <div class="shade" aria-hidden="true"></div>
+    <div class="place"><span class="place-line"></span> BOGOTÁ, COLOMBIA <span class="place-line"></span></div>
+    <section class="welcome-content">
+      <header class="brand">
+        <img class="awning" src="welcome/awning.png" alt="" width="464" height="384">
+        <h1 id="game-title"><img src="welcome/logo.png" alt="Turno Loco" width="446" height="344"></h1>
+        <p class="tagline" data-copy="tagline">¡Permiso, permiso, que va caliente!</p>
+      </header>
+      <section class="loading-card" aria-labelledby="welcome-heading">
+        <div class="ticket-top"><span data-copy="place">PLAZA LA ESPERANZA</span><span class="ticket-stamp" data-copy="shift">YOUR SHIFT</span></div>
+        <h2 id="welcome-heading" data-copy="heading">A full tray. A busy plaza.</h2>
+        <p class="intro" data-copy="intro">Step into Yuli’s shoes. Dodge the bustle, serve it hot, and keep that tray steady.</p>
+        <div class="download-heading"><span id="load-label">Downloading</span><span id="load-percentage" class="percentage"><span id="load-percent">0</span><small>%</small></span></div>
+        <div id="download-progress" class="progress-track" role="progressbar" aria-label="Game loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress-fill"></div></div>
+        <div class="download-detail"><span id="download-size">0 / 0 MB</span><span id="load-step" aria-live="polite">Getting ready</span></div>
+        <button id="enter-plaza" type="button" disabled>
+          <span id="button-label">Getting your shift ready…</span>
+          <span id="opening-fill" aria-hidden="true"><span id="opening-label"></span></span>
+        </button>
+        <p id="load-note" class="load-note" aria-live="polite">The first visit takes a little longer. Keep this tab open.</p>
+      </section>
+    </section>
+    <footer class="welcome-footer"><span data-copy="footer">Made of paper. Served with heart.</span><span class="keyboard-note" data-copy="keyboard">Keyboard to play · Sound after you enter</span></footer>
+    <noscript><p class="noscript">Enable JavaScript to play Turno Loco.</p></noscript>
+  </main>
+  <canvas id="canvas" class="emscripten" width="1" height="1" tabindex="0" aria-label="Turno Loco game" oncontextmenu="event.preventDefault()"></canvas>
+  <canvas id="canvas3d" class="emscripten" width="1280" height="720" hidden oncontextmenu="event.preventDefault()"></canvas>
+  <div id="transfer" hidden><div id="status"></div><progress id="progress" max="100" value="0"></progress></div>
+  <div id="infobox" hidden></div><div id="html" hidden></div>
+  <div id="crt" hidden><div id="system" hidden></div><div id="box" hidden><div id="info"></div><iframe id="iframe" title="Runtime information" src="about:blank"></iframe></div></div>
+  <div id="dlg" hidden><input type="file" id="dlg_multifile" multiple><label for="dlg_multifile">Select files</label></div>
+  <div id="pyconsole" hidden><div id="terminal" tabindex="-1"></div></div>
+</body>
+</html>
